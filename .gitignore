@@ -1,0 +1,11 @@
+.local/
+.env
+.env.*
+*.tsv
+*.tsv.gz
+*.pem
+*.key
+*.p12
+__pycache__/
+.DS_Store
+Thumbs.db

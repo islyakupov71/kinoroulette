@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191822">
+  <meta name="description" content="Колесо выбора фильмов и сериалов. Подборки по настроению, жанры и локальный импорт каталога.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Кинорулетка — фильм или сериал на вечер</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sample.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="wordmark" href="#wheel" aria-label="Кинорулетка, на главную"><span class="brand-mark" aria-hidden="true"><i></i></span>Кинорулетка</a>
+    <nav aria-label="Разделы сайта">
+      <a href="#wheel" aria-current="page">Колесо</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#collections">Подборки</a>
+      <a href="#history">История</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="view" id="wheel-view" aria-labelledby="main-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="film-label"><span class="imdb-tag" id="catalog-badge">Старт</span><span id="wheel-total"></span></div>
+          <h1 id="main-title">Что <br>смотрим?</h1>
+          <p class="intro">Выбери фильмы или сериалы. Колесо найдёт, что посмотреть сегодня.</p>
+          <div class="segmented media-switch" role="group" aria-label="Что выбрать">
+            <button type="button" data-media="movie" aria-pressed="true">Фильмы</button>
+            <button type="button" data-media="series" aria-pressed="false">Сериалы</button>
+          </div>
+          <div class="active-collection" id="active-collection" hidden><span id="active-collection-name"></span><button type="button" class="text-button" id="clear-collection">Сбросить</button></div>
+          <button type="button" class="button button-main" id="spin" disabled><span class="play" aria-hidden="true"></span><span id="spin-label">Крутить колесо</span></button>
+          <label class="filter-toggle"><input type="checkbox" id="wheel-free"><span class="switch" aria-hidden="true"></span><span>Только с бесплатным просмотром</span></label>
+          <p class="quiet empty-pool" id="empty-pool" hidden>Сними фильтр бесплатного просмотра, чтобы крутить это колесо.</p>
+        </div>
+        <div class="wheel-zone">
+          <div class="wheel-stage">
+            <div class="wheel-track" aria-hidden="true"></div>
+            <div class="wheel-face"><canvas id="reel" width="1000" height="1000" aria-hidden="true"></canvas></div>
+            <div class="pointer" aria-hidden="true"></div>
+            <button type="button" id="hub" class="hub" aria-label="Крутить колесо" disabled><span class="play" aria-hidden="true"></span></button>
+          </div>
+          <p class="wheel-meta"><span id="pool-count"></span><span class="meta-mid" aria-hidden="true"></span>Равные шансы</p>
+        </div>
+      </div>
+      <div class="latest" id="latest" hidden>
+        <div><p class="quiet">Последнее выпадение</p><p id="latest-title"></p></div>
+        <button type="button" class="button button-outline" id="latest-open">Открыть карточку</button>
+      </div>
+      <p class="sr-only" id="spin-status" role="status"></p>
+      <p class="quiet" id="load-error" hidden>В этом каталоге нет позиций выбранного типа.</p>
+    </section>
+
+    <section class="view library" id="catalog-view" aria-labelledby="catalog-title" hidden>
+      <h1 id="catalog-title">Каталог</h1>
+      <div class="segmented catalog-media" role="group" aria-label="Что искать">
+        <button type="button" data-media="movie" aria-pressed="true">Фильмы</button>
+        <button type="button" data-media="series" aria-pressed="false">Сериалы</button>
+      </div>
+      <div class="library-tools">
+        <div class="search-box"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Название, жанр или год" aria-label="Поиск по названию, жанру или году"></div>
+        <select id="genre-filter" class="select" aria-label="Жанр"><option value="">Все жанры</option></select>
+        <label class="filter-toggle"><input type="checkbox" id="catalog-free"><span class="switch" aria-hidden="true"></span><span>Бесплатный просмотр</span></label>
+      </div>
+      <p class="quiet list-count" id="list-count" role="status"></p>
+      <ul class="films" id="films"></ul>
+      <div class="pagination" id="pagination" hidden>
+        <button type="button" class="button button-outline" id="catalog-prev">Назад</button>
+        <span id="page-count"></span>
+        <button type="button" class="button button-outline" id="catalog-next">Дальше</button>
+      </div>
+    </section>
+
+    <section class="view library collections" id="collections-view" aria-labelledby="collections-title" hidden>
+      <h1 id="collections-title">Подборки</h1>
+      <div class="segmented catalog-media" role="group" aria-label="Что выбрать">
+        <button type="button" data-media="movie" aria-pressed="true">Фильмы</button>
+        <button type="button" data-media="series" aria-pressed="false">Сериалы</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Тип подборки">
+        <button type="button" data-collection-tab="mood" aria-pressed="true">По настроению</button>
+        <button type="button" data-collection-tab="genre" aria-pressed="false">По жанрам</button>
+      </div>
+      <div class="collections-grid" id="collections-grid"></div>
+      <p class="quiet" id="collections-empty" hidden>В этом разделе пока нет подборок.</p>
+      <div class="collection-detail" id="collection-detail" hidden>
+        <div class="collection-header">
+          <div><h2 id="collection-name" tabindex="-1"></h2><p id="collection-count" class="quiet"></p></div>
+          <button type="button" id="use-collection" class="button button-main"><span class="play" aria-hidden="true"></span>Поставить на колесо</button>
+        </div>
+        <ul class="films" id="collection-films"></ul>
+        <button type="button" id="collection-more" class="button button-outline" hidden>Показать ещё</button>
+      </div>
+    </section>
+
+    <section class="view library" id="history-view" aria-labelledby="history-title" hidden>
+      <h1 id="history-title">История</h1>
+      <p id="history-empty" class="empty">Здесь появятся фильмы и сериалы, которые выпадут на колесе.</p>
+      <button type="button" class="button button-outline" id="history-clear" hidden>Очистить историю</button>
+      <ul class="films" id="history-list"></ul>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Кинорулетка</span>
+    <button type="button" class="text-button" id="about-open">Источник и импорт каталога</button>
+  </footer>
+
+  <dialog id="movie-dialog" class="dialog movie-dialog" aria-labelledby="movie-title">
+    <div class="dialog-body">
+      <form method="dialog" class="dialog-close"><button type="submit" class="close" aria-label="Закрыть" autofocus>×</button></form>
+      <p class="dialog-kicker" id="movie-kicker">Выпал фильм</p>
+      <h2 id="movie-title"></h2>
+      <p id="movie-original" class="quiet original"></p>
+      <div class="movie-meta" id="movie-meta"></div>
+      <p class="synopsis" id="movie-plot"></p>
+      <div class="watch-block">
+        <p id="watch-status"></p>
+        <div id="watch-links"></div>
+      </div>
+      <div class="source-row" id="movie-sources"></div>
+      <button type="button" id="again" class="button button-outline"><span class="repeat" aria-hidden="true">↻</span>Крутить ещё</button>
+    </div>
+  </dialog>
+
+  <dialog id="about-dialog" class="dialog" aria-labelledby="about-title">
+    <div class="dialog-body">
+      <form method="dialog" class="dialog-close"><button type="submit" class="close" aria-label="Закрыть" autofocus>×</button></form>
+      <h2 id="about-title">О подборке</h2>
+      <p id="about-source"></p>
+      <p id="imdb-credit" hidden>Information courtesy of <a href="https://www.imdb.com/" target="_blank" rel="noopener noreferrer">IMDb</a>. Used with permission.</p>
+      <p>Выбери JSON-каталог с компьютера. Браузер прочитает его в этой вкладке. После перезагрузки откроется стартовая подборка.</p>
+      <label class="catalog-file-label" for="catalog-file">Файл каталога</label>
+      <input id="catalog-file" type="file" accept=".json,application/json">
+      <p id="import-status" class="quiet" role="status"></p>
+      <button type="button" class="button button-outline" id="reset-catalog" hidden>Вернуть стартовую подборку</button>
+    </div>
+  </dialog>
+</body>
+</html>
