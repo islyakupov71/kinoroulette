@@ -21,7 +21,7 @@
 
   function validate(data, options = {}) {
     if (!data || data.version !== 1) throw new Error("Нужен JSON-каталог версии 1.");
-    const source = options.sample ? "sample" : data.source === "imdb" ? "imdb" : "local";
+    const source = options.builtIn ? "wikidata" : data.source === "imdb" ? "imdb" : "local";
     const ids = new Set();
     const result = {source};
 

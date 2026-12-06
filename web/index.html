@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191822">
-  <meta name="description" content="Колесо выбора фильмов и сериалов. Подборки по настроению, жанры и локальный импорт каталога.">
+  <meta name="description" content="500 фильмов и 500 сериалов. Крути колесо или собери подборку по жанру и настроению.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Кинорулетка — фильм или сериал на вечер</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
-  <script defer src="sample.js"></script>
+  <script defer src="default-catalog.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -30,7 +30,7 @@
     <section class="view" id="wheel-view" aria-labelledby="main-title">
       <div class="hero">
         <div class="hero-copy">
-          <div class="film-label"><span class="imdb-tag" id="catalog-badge">Старт</span><span id="wheel-total"></span></div>
+          <div class="film-label"><span class="catalog-tag" id="catalog-badge">Открытый каталог</span><span id="wheel-total"></span></div>
           <h1 id="main-title">Что <br>смотрим?</h1>
           <p class="intro">Выбери фильмы или сериалы. Колесо найдёт, что посмотреть сегодня.</p>
           <div class="segmented media-switch" role="group" aria-label="Что выбрать">
@@ -40,6 +40,7 @@
           <div class="active-collection" id="active-collection" hidden><span id="active-collection-name"></span><button type="button" class="text-button" id="clear-collection">Сбросить</button></div>
           <button type="button" class="button button-main" id="spin" disabled><span class="play" aria-hidden="true"></span><span id="spin-label">Крутить колесо</span></button>
           <label class="filter-toggle"><input type="checkbox" id="wheel-free"><span class="switch" aria-hidden="true"></span><span>Только с бесплатным просмотром</span></label>
+          <p class="quiet preview-message" id="preview-help">Открой эту страницу в браузере с включённым JavaScript, чтобы запустить колесо.</p>
           <p class="quiet empty-pool" id="empty-pool" hidden>Сними фильтр бесплатного просмотра, чтобы крутить это колесо.</p>
         </div>
         <div class="wheel-zone">
@@ -137,12 +138,13 @@
       <form method="dialog" class="dialog-close"><button type="submit" class="close" aria-label="Закрыть" autofocus>×</button></form>
       <h2 id="about-title">О подборке</h2>
       <p id="about-source"></p>
+      <p class="source-row" id="open-credit" hidden><a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener noreferrer">Данные Wikidata · CC0</a><a href="https://www.mosfilm.ru/cinema/" target="_blank" rel="noopener noreferrer">Онлайн-кинотеатр «Мосфильма»</a></p>
       <p id="imdb-credit" hidden>Information courtesy of <a href="https://www.imdb.com/" target="_blank" rel="noopener noreferrer">IMDb</a>. Used with permission.</p>
-      <p>Выбери JSON-каталог с компьютера. Браузер прочитает его в этой вкладке. После перезагрузки откроется стартовая подборка.</p>
+      <p>Свой JSON-каталог можно загрузить в этой вкладке. После перезагрузки откроется встроенная подборка.</p>
       <label class="catalog-file-label" for="catalog-file">Файл каталога</label>
       <input id="catalog-file" type="file" accept=".json,application/json">
       <p id="import-status" class="quiet" role="status"></p>
-      <button type="button" class="button button-outline" id="reset-catalog" hidden>Вернуть стартовую подборку</button>
+      <button type="button" class="button button-outline" id="reset-catalog" hidden>Вернуть встроенную подборку</button>
     </div>
   </dialog>
 </body>

@@ -34,7 +34,8 @@ main { flex: 1; }
 .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); align-items: center; min-height: 658px; padding-block: 48px 45px; column-gap: 24px; }
 .hero-copy { z-index: 1; }
 .film-label { display: inline-flex; gap: 12px; align-items: center; color: #d3cede; font-weight: 680; font-size: .9rem; }
-.imdb-tag { border: 1px solid #625746; border-radius: 5px; display: inline-flex; padding: 3px 7px; color: var(--yellow); font-weight: 850; letter-spacing: -.04em; font-size: .83rem; }
+.catalog-tag { border: 1px solid #625746; border-radius: 5px; display: inline-flex; padding: 3px 7px; color: var(--yellow); font-weight: 850; letter-spacing: -.04em; font-size: .83rem; }
+.preview-message { margin: 14px auto 0; max-width: 325px; line-height: 1.5; }
 h1, h2, p { margin: 0; }
 .hero h1 { margin-block: 24px 23px; font: 810 clamp(3.2rem, 6.05vw, 6.05rem)/.99 var(--display); letter-spacing: -.072em; }
 .intro { max-width: 374px; color: var(--muted); font-size: clamp(1rem, 1.55vw, 1.19rem); line-height: 1.65; }
@@ -178,9 +179,17 @@ h1, h2, p { margin: 0; }
 }
 @media (max-width: 560px) {
   .topbar { height: auto; min-height: 88px; flex-direction: column; align-items: flex-start; gap: 0; padding-top: 11px; }
-  nav { min-height: 43px; justify-content: space-between; gap: 8px; }
-  .hero { padding-top: 28px; gap: 25px; }
-  .hero h1 { font-size: clamp(2.75rem, 10.5vw, 3.65rem); }
+  nav { min-height: 44px; justify-content: space-between; gap: 8px; }
+  .hero { padding-top: 21px; gap: 20px; }
+  .hero h1 { font-size: clamp(1.95rem, 8.3vw, 2.85rem); line-height: 1.08; margin-block: 12px; }
+  .hero h1 br { display: none; }
+  .hero .intro { font-size: .99rem; }
+  .media-switch { margin-top: 13px; }
+  .segmented button { min-height: 40px; }
+  #spin { margin-top: 15px; min-height: 52px; }
+  .hero .filter-toggle { margin-top: 5px; }
+  .close { width: 44px; height: 44px; }
+  .dialog h2 { margin-right: 35px; }
   .collection-header .button { width: 100%; }
 }
 @media (max-width: 350px) {

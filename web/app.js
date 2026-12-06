@@ -1,8 +1,8 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const sample = window.catalogImport.validate(window.SAMPLE_CATALOG, {sample: true});
-let library = sample;
+const builtInCatalog = window.catalogImport.validate(window.BUILTIN_CATALOG, {builtIn: true});
+let library = builtInCatalog;
 let byFilmId = indexTitles(library);
 const spin = byId("spin");
 const hub = byId("hub");
@@ -155,10 +155,12 @@ function setMedia(kind) {
   if (kind !== media) {
     search.value = "";
     page = 0;
-    const url = new URL(location.href);
-    if (kind === "series") url.searchParams.set("type", "series");
-    else url.searchParams.delete("type");
-    window.history.replaceState(null, "", url);
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      const url = new URL(location.href);
+      if (kind === "series") url.searchParams.set("type", "series");
+      else url.searchParams.delete("type");
+      window.history.replaceState(null, "", url);
+    }
   }
   media = kind;
   activeCollection = null;
@@ -490,12 +492,12 @@ function displayCatalog(catalog) {
   wheelFree.checked = false;
   catalogFree.checked = false;
   const imdb = catalog.source === "imdb";
-  const starting = catalog.source === "sample";
-  byId("catalog-badge").textContent = imdb ? "IMDb" : starting ? "Старт" : "Локально";
-  byId("about-source").textContent = imdb
-    ? "Личный рейтинг по оценкам из IMDb Non-Commercial Datasets. Минимум 25 000 голосов для фильмов и 10 000 для сериалов. У обычных сериалов в базе должно быть хотя бы пять эпизодов. При равной оценке выше позиция с большим числом голосов."
-    : starting ? "Стартовая подборка включает фильмы и многосерийные телефильмы со страницами просмотра в онлайн-кинотеатре «Мосфильма»."
-    : "Открыт каталог с твоего компьютера.";
+  const starting = catalog === builtInCatalog;
+  byId("catalog-badge").textContent = starting ? "Открытый каталог" : "Свой каталог";
+  byId("about-source").textContent = starting
+    ? "Встроенная подборка содержит 500 фильмов и 500 сериалов. Порядок учитывает число связанных страниц Wikimedia. В каталог также включены фильмы и многосерийные телефильмы с прямыми страницами просмотра «Мосфильма»."
+    : "Открыт каталог с твоего устройства.";
+  byId("open-credit").hidden = !starting;
   byId("imdb-credit").hidden = !imdb;
   byId("reset-catalog").hidden = starting;
   renderGenreFilter();
@@ -573,8 +575,8 @@ byId("catalog-file").addEventListener("change", async (event) => {
   }
 });
 byId("reset-catalog").addEventListener("click", () => {
-  displayCatalog(sample);
-  byId("import-status").textContent = "Стартовая подборка восстановлена.";
+  displayCatalog(builtInCatalog);
+  byId("import-status").textContent = "Встроенная подборка восстановлена.";
 });
 for (const modal of document.querySelectorAll("dialog")) {
   modal.addEventListener("click", (event) => {
@@ -596,4 +598,5 @@ for (const [id, movement] of [["catalog-prev", -1], ["catalog-next", 1]]) {
   });
 }
 window.addEventListener("hashchange", showView);
-displayCatalog(sample);
+displayCatalog(builtInCatalog);
+byId("preview-help").hidden = true;
