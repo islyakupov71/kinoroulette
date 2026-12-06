@@ -51,6 +51,14 @@ TV_PREMIERE_YEARS = {
     "Q232737": 2010,
     # CBS television premiere: https://www.paramountpressexpress.com/cbs-entertainment/releases/?view=21414
     "Q1145764": 1952,
+    # Netflix release: https://www.netflix.com/title/81260283
+    "Q65050906": 2020,
+}
+WATCH_PROVIDERS = {
+    "mg.lordfilm.md": "LordFilm", "lordfilm.movie": "LordFilm", "lordfilm.asia": "LordFilm",
+    "lordfilmlive.com": "LordFilm", "lord-film.ru": "LordFilm", "lordfilm.agency": "LordFilm",
+    "lordfilm.legal": "LordFilm", "lordserialhub.ru": "LordSerial", "lordserialhub.run": "LordSerial",
+    "lordserial.me.uk": "LordSerial", "lordserial.st": "LordSerial",
 }
 
 
@@ -305,6 +313,20 @@ def save_script(path, catalog):
     path.write_text(script, encoding="utf-8", newline="\n")
 
 
+def attach_playback_pages(catalog):
+    pages = read(ROOT / "tools" / "watch-pages.json")
+    for qid, option in pages.items():
+        parts = urlsplit(option["url"])
+        if (not re.fullmatch(r"q[1-9]\d*", qid) or parts.scheme != "https"
+                or WATCH_PROVIDERS.get(parts.netloc) != option["provider"] or not parts.path.strip("/")
+                or parts.query or parts.fragment):
+            raise ValueError(f"Invalid direct playback URL for {qid}")
+    for kind in KINDS:
+        for item in catalog[kind]:
+            if option := pages.get(item["id"]):
+                item["watch"] = [*item.get("watch", []), option]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=ROOT / ".local" / "wikidata")
@@ -329,6 +351,7 @@ def main():
                 facts.update(item_ids(entry, prop)[:2])
     labels = load_labels(params.cache, genre_ids | facts)
     catalog = selected_titles(ranks, entities, editors, labels)
+    attach_playback_pages(catalog)
     save_script(ROOT / "web" / "default-catalog.js", catalog)
     print(" | ".join(f"{kind}: {len(catalog[kind])}, with free link: {sum(bool(entry.get('watch')) for entry in catalog[kind])}" for kind in KINDS))
 
